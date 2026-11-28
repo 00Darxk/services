@@ -5,8 +5,8 @@ services:
     restart: unless-stopped
     network_mode: service:tailscale-prometheus
     depends_on:
-      node_exporter:
-        condition: service_healthy
+      # node_exporter:
+      #  condition: service_healthy
       tailscale-prometheus:
         condition: service_healthy
       alertmanager:
@@ -41,7 +41,7 @@ services:
     volumes:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
-      - /:/rootfs:ro
+      - /:/rootfs:ro,rslave
     cap_add:
       - SYS_TIME
     healthcheck:

@@ -12,9 +12,16 @@ source .env
 
 yes | cp -i prometheus/config/prometheus.yml.example prometheus/config/prometheus.yml
 sed -r -i "s|__archeddar__|${ARCHEDDAR_IP}|g" prometheus/config/prometheus.yml
+sed -r -i "s|__alpirmigiano__|${ALPIRMIGIANO_IP}|g" prometheus/config/prometheus.yml
 sed -r -i "s|__fromaggo__|${FROMAGGO_IP}|g" prometheus/config/prometheus.yml
 sed -r -i "s|__akasha__|${AKASHA_IP}|g" prometheus/config/prometheus.yml
 sed -r -i "s|__archeese__|${ARCHEESE_URL}|g" prometheus/config/prometheus.yml
+
+sed -r -i "s|__archeddar_agent__|${ARCHEDDAR_AGENT}|g" prometheus/config/prometheus.yml
+sed -r -i "s|__fromaggo_agent__|${FROMAGGO_AGENT}|g" prometheus/config/prometheus.yml
+sed -r -i "s|__akasha_agent__|${AKASHA_AGENT}|g" prometheus/config/prometheus.yml
+sed -r -i "s|__archeese_agent__|${ARCHEESE_AGENT}|g" prometheus/config/prometheus.yml
+
 sed -r -i "s|__ntfy__|${NTFY_BASE_URL}|g" prometheus/config/prometheus.yml
 
 # Configure alertmanager and ntfy-alertmanager

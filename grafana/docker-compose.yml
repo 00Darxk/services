@@ -1,10 +1,8 @@
 services:
 
   grafana:
-    image: grafana/grafana-enterprise:13.0
+    image: grafana/grafana-enterprise:13.3
     container_name: grafana
-    # ports
-    # - 3000:3000
     # user: "$(id -u)"
     network_mode: service:tailscale-grafana
     depends_on:
@@ -52,5 +50,3 @@ services:
       start_period: 10s # Time to wait before starting health checks
     restart: unless-stopped
 
-volumes:
-  grafana-data:

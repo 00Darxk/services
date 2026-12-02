@@ -1,23 +1,20 @@
 services: 
   prometheus-agent:
     image: prom/prometheus:latest
+    hostname: ${HOSTNAME}
     container_name: prometheus-agent
     command:
-#      - "--enable-feature=agent"
       - "--agent"
     restart: unless-stopped
     ports: 
       - ${IP}:9090:9090
-      # - ${IP}:9095:9095
-    links: 
-      - node_exporter
     depends_on:
-      node_exporter:
+      tailscale-exporter:
         condition: service_healthy
     volumes: 
-      - ${PWD}/prometheus/config/prometheus.yml:/prometheus/prometheus.yml
-      - ${PWD}/prometheus/config:/etc/prometheus
-      - ${PWD}/prometheus/data:/prometheus
+      - ${PWD}/prometheus/agent/config/prometheus.yml:/prometheus/prometheus.yml
+      - ${PWD}/prometheus/agent/config:/etc/prometheus
+      - ${PWD}/prometheus/agent/data:/prometheus
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://localhost:9090"]
       interval: 10s
@@ -28,6 +25,7 @@ services:
 
   node_exporter:
     image: quay.io/prometheus/node-exporter:latest
+    hostname: ${HOSTNAME}
     container_name: node_exporter
     command:
       - '--path.rootfs=/host'
@@ -47,7 +45,6 @@ services:
       - /:/rootfs:ro
     cap_add:
       - SYS_TIME
-    #network_mode: service:prometheus-agent
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://localhost:9100"]
       interval: 10s
@@ -58,6 +55,7 @@ services:
 
   cadvisor:
     image: ghcr.io/google/cadvisor:0.55.1
+    hostname: ${HOSTNAME}
     container_name: cadvisor
     ports:
       - "${IP}:8080:8080"
@@ -74,4 +72,19 @@ services:
       timeout: 15s
       retries: 10
       start_period: 40s
+    restart: unless-stopped
+
+
+  tailscale-exporter:
+    image: 00darxk/tailscale-exporter:latest
+    build:
+      context: tailscale-exporter/
+    hostname: ${HOSTNAME}
+    container_name: tailscale-exporter
+    ports:
+      - "${IP}:9250:9250"
+    environment:
+      TAILSCALE_TAILNET: ${TAILSCALE_TAILNET}
+      TAILSCALE_OAUTH_CLIENT_ID: ${TAILSCALE_OAUTH_CLIENT_ID}
+      TAILSCALE_OAUTH_CLIENT_SECRET: ${TAILSCALE_OAUTH_CLIENT_SECRET}
     restart: unless-stopped

@@ -1,0 +1,1 @@
+NODE_EXPORTER_ARGS="--web.listen-address=__IP__:9100 --collector.systemd --collector.processes --collector.interrupts --collector.tcpstat"

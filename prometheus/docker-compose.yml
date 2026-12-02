@@ -5,8 +5,6 @@ services:
     restart: unless-stopped
     network_mode: service:tailscale-prometheus
     depends_on:
-      # node_exporter:
-      #  condition: service_healthy
       tailscale-prometheus:
         condition: service_healthy
       alertmanager:
@@ -51,8 +49,29 @@ services:
       retries: 10
       start_period: 40s
 
+  cadvisor:
+    image: ghcr.io/google/cadvisor:0.55.1
+    container_name: cadvisor
+    command:
+      - '-port=9080'
+    network_mode: service:tailscale-prometheus
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    devices:
+      - /dev/kmsg
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:9080"]
+      interval: 10s
+      timeout: 15s
+      retries: 10
+      start_period: 40s
+    restart: unless-stopped
+
   alertmanager:
-    image: prom/alertmanager:v0.34.1
+    image: prom/alertmanager:v0.35.1
     container_name: alertmanager
     restart: unless-stopped
     volumes:

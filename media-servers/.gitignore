@@ -1,8 +1,7 @@
 # Services data
 bazarr/
-jellyfin/
-#kavita/
-#mylar3/
+jellyfin/*
+!jellyfin/rffmpeg
 prowlarr/
 qbittorrent/
 radarr/
@@ -12,3 +11,6 @@ flaresolverr/
 
 # Data directory
 data/
+
+# Backups
+**.bak

@@ -1,3 +1,13 @@
 # Prometheus agent
 prometheus/agent/config/prometheus.yml
 prometheus/agent/data
+
+# Prometheus manager
+prometheus/data
+prometheus/config/prometheus.yml
+
+# Alertmanager
+alertmanager/alertmanager.yml
+alertmanager/ntfy-alertmanager
+
+cache/

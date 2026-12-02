@@ -9,16 +9,12 @@ services:
     ports: 
       - ${IP}:9090:9090
     depends_on:
-      # node_exporter:
-      #   condition: service_healthy
-      cadvisor:
-        condition: service_healthy
       tailscale-exporter:
         condition: service_healthy
     volumes: 
-      - ${PWD}/prometheus/config/prometheus.yml:/prometheus/prometheus.yml
-      - ${PWD}/prometheus/config:/etc/prometheus
-      - ${PWD}/prometheus/data:/prometheus
+      - ${PWD}/prometheus/agent/config/prometheus.yml:/prometheus/prometheus.yml
+      - ${PWD}/prometheus/agent/config:/etc/prometheus
+      - ${PWD}/prometheus/agent/data:/prometheus
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://localhost:9090"]
       interval: 10s

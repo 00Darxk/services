@@ -1,0 +1,3 @@
+# Prometheus agent
+prometheus/agent/config/prometheus.yml
+prometheus/agent/data

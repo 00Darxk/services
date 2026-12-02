@@ -28,7 +28,8 @@ chmod -R 700 /opt/2fauth
 
 The default image runs as user with id `1000` and group id `1000`, to use the new user `2fauth` [build it locally](https://hub.docker.com/r/2fauth/2fauth#build-the-image)
 ```sh
-docker build --build-arg UID="$(id -u 2fauth)" --build-arg GID="$(id -g 2fauth)" -t 2fauth/2fauth:local https://github.com/Bubka/2FAuth.git#<release-tag>
+export TAG=... # release tag
+docker build --build-arg UID="$(id -u 2fauth)" --build-arg GID="$(id -g 2fauth)" -t 2fauth/2fauth:local-$TAG https://github.com/Bubka/2FAuth.git#$TAG
 ```
 
 

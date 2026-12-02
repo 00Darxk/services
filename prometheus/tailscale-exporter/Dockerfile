@@ -1,6 +1,7 @@
 FROM alpine:latest
+ARG ARCH=amd64
 
-ADD https://github.com/adinhodovic/tailscale-exporter/releases/latest/download/tailscale-exporter-linux-amd64 tailscale-exporter
+ADD https://github.com/adinhodovic/tailscale-exporter/releases/latest/download/tailscale-exporter-linux-$ARCH tailscale-exporter
 RUN chmod +x tailscale-exporter \
  && apk add wget
 

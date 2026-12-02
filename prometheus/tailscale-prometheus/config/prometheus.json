@@ -27,7 +27,7 @@
     "${TS_CERT_DOMAIN}:8080": {
       "Handlers": {
         "/": {
-          "Proxy": "http://localhost:8080"
+          "Proxy": "http://localhost:9080"
         }
       }
     },

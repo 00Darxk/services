@@ -152,3 +152,10 @@ scrape_configs:
         labels:
           app: alertmanager
           host: "alpirmigiano"
+
+  - job_name: "unbound"
+    static_configs:
+      - targets: ["localhost:9167"]
+        labels:
+          app: "unbound"
+          host: "alpirmigiano"

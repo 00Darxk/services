@@ -6,12 +6,12 @@ services:
     command:
       - "--agent"
     restart: unless-stopped
-    ports: 
+    ports:
       - ${IP}:9090:9090
     depends_on:
       tailscale-exporter:
         condition: service_healthy
-    volumes: 
+    volumes:
       - ${PWD}/prometheus/agent/config/prometheus.yml:/prometheus/prometheus.yml
       - ${PWD}/prometheus/agent/config:/etc/prometheus
       - ${PWD}/prometheus/agent/data:/prometheus
@@ -20,7 +20,7 @@ services:
       interval: 10s
       timeout: 15s
       retries: 10
-      start_period: 40s 
+      start_period: 40s
 
 
   node_exporter:
@@ -35,7 +35,7 @@ services:
       - "--collector.processes"
       - "--collector.filesystem.ignored-mount-points"
       - "^/(rootfs/)?(dev|etc|host|proc|run|sys)($$|/)"
-    ports: 
+    ports:
       - ${IP}:9100:9100
     pid: host
     restart: unless-stopped

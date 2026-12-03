@@ -1,0 +1,16 @@
+#!/sbin/openrc-run
+
+name="glances"
+description="Glances server"
+
+command="/usr/bin/glances"
+command_args="-w ${GLANCES_ARGS}"
+command_background=true
+pidfile="/run/${RC_SVCNAME}.pid"
+
+output_log="/var/log/${RC_SVCNAME}.log"
+error_log="/var/log/${RC_SVCNAME}.err"
+
+depend() {
+  need net
+}

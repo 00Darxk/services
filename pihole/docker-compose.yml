@@ -112,7 +112,7 @@ services:
       # - PERSISTENTKEEPALIVE_PEERS= #optional
       - LOG_CONFS=true #optional
     volumes:
-      - ./wg-conf/wg0.conf:/config/wg0.conf:ro
+      - ${PWD}/wg-conf/wg0.conf:/config/wg0.conf:ro
       - /lib/modules:/lib/modules #optional
     ports:
       - 127.0.0.1:5335:5335/tcp

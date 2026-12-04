@@ -159,3 +159,10 @@ scrape_configs:
         labels:
           app: "unbound"
           host: "alpirmigiano"
+
+  - job_name: "qbittorrent"
+    static_configs:
+      - targets: ["localhost:8090"]
+        labels:
+          app: "qbittorrent-exporter"
+          host: "alpirmigiano"

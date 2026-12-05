@@ -173,7 +173,7 @@ services:
     networks:
       - starr-internal
       - seerr-to-starr
-      - starr-to-clients
+      - qbittorrent_qbittorrent-internal
       - sonarr-bridge
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:41236/healthz"] # Check Tailscale has a Tailnet IP and is operational
@@ -239,7 +239,7 @@ services:
     networks:
       - starr-internal
       - seerr-to-starr
-      - starr-to-clients
+      - qbittorrent_qbittorrent-internal
       - radarr-bridge
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:41238/healthz"] # Check Tailscale has a Tailnet IP and is operational
@@ -347,64 +347,6 @@ services:
       retries: 3 # Number of retries before marking as unhealthy
       start_period: 10s # Time to wait before starting health checks
 
-
-  tailscale-qbittorrent:
-    image: tailscale/tailscale:v1.104.4
-    container_name: tailscale-qbittorrent
-    environment:
-      - TS_AUTHKEY=${TS_KEY_QBITTORRENT}
-      - TS_EXTRA_ARGS=--advertise-tags=tag:container
-      - TS_SERVE_CONFIG=/config/qbittorrent.json
-      - TS_STATE_DIR=/var/lib/tailscale
-      - TS_HOSTNAME=qbittorrent
-      - TS_USERSPACE=false
-      - TS_ENABLE_HEALTH_CHECK=true              # Enable healthcheck endpoint: "/healthz"
-      - TS_LOCAL_ADDR_PORT=127.0.0.1:41234       # The <addr>:<port> for the healthz endpoint
-    volumes:
-      - ${PWD}/tailscale-qbittorrent/state:/var/lib/tailscale
-      - ${PWD}/tailscale-qbittorrent/config:/config
-    devices:
-      - /dev/net/tun:/dev/net/tun
-    cap_add:
-      - net_admin
-    networks:
-      - starr-to-clients
-      - qbittorrent-bridge
-    healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:41234/healthz"] # Check Tailscale has a Tailnet IP and is operational
-      interval: 1m # How often to perform the check
-      timeout: 10s # Time to wait for the check to succeed
-      retries: 3 # Number of retries before marking as unhealthy
-      start_period: 10s # Time to wait before starting health checks
-    restart: unless-stopped
-
-  qbittorrent:
-    container_name: qbittorrent
-    image: ghcr.io/hotio/qbittorrent:release-2ec93df
-    environment:
-      - PUID=${UID}
-      - PGID=${GID}
-      - UMASK=002
-      - TZ=Europe/Rome
-      - WEBUI_PORTS=8080/tcp
-      - LIBTORRENT=v1
-    volumes:
-      - /etc/localtime:/etc/localtime:ro
-      - ${PWD}/qbittorrent/appdata/config:/config
-      - ${DATA}/data/torrents:/data/torrents
-    network_mode: service:tailscale-qbittorrent
-    depends_on:
-      tailscale-qbittorrent:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "pgrep", "-f", "qbittorrent"] # Check if ${SERVICE} process is running
-      interval: 1m # How often to perform the check
-      timeout: 10s # Time to wait for the check to succeed
-      retries: 3 # Number of retries before marking as unhealthy
-      start_period: 30s # Time to wait before starting health checks
-    restart: unless-stopped
-
-
   tailscale-prowlarr:
     image: tailscale/tailscale:v1.104.4
     container_name: tailscale-prowlarr
@@ -426,7 +368,7 @@ services:
       - net_admin
     networks:
       - starr-internal
-      - starr-to-clients
+      - qbittorrent_qbittorrent-internal
       - prowlarr-bridge
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:41234/healthz"] # Check Tailscale has a Tailnet IP and is operational
@@ -492,15 +434,15 @@ services:
       start_period: 10s # Time to wait before starting health checks 
     restart: unless-stopped
 
-
 networks:
+  qbittorrent_qbittorrent-internal:
+    external: true
+
   jellyfin-to-seerr:
     internal: true
   bazarr-to-jellyfin:
     internal: true
   seerr-to-starr:
-    internal: true
-  starr-to-clients:
     internal: true
   starr-internal:
     internal: true

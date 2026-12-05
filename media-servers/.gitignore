@@ -3,7 +3,8 @@ bazarr/
 jellyfin/*
 !jellyfin/rffmpeg
 prowlarr/
-qbittorrent/
+
+
 radarr/
 seerr/
 sonarr/

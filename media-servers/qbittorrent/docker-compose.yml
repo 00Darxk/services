@@ -1,0 +1,91 @@
+services:
+  tailscale-qbittorrent:
+    image: tailscale/tailscale:v1.106.4
+    container_name: tailscale-qbittorrent
+    environment:
+      - TS_AUTHKEY=${TS_KEY_QBITTORRENT}
+      - TS_EXTRA_ARGS=--advertise-tags=tag:container # --exit-node= --exit-node-allow-lan-access=false
+      - TS_SERVE_CONFIG=/config/qbittorrent.json
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_HOSTNAME=qbittorrent
+      - TS_USERSPACE=false
+      - TS_ENABLE_HEALTH_CHECK=true              # Enable healthcheck endpoint: "/healthz"
+      - TS_LOCAL_ADDR_PORT=127.0.0.1:41234       # The <addr>:<port> for the healthz endpoint
+    volumes:
+      - ${PWD}/tailscale-qbittorrent/state:/var/lib/tailscale
+      - ${PWD}/tailscale-qbittorrent/config:/config
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - net_admin
+    networks:
+      - qbittorrent-internal
+      - qbittorrent-bridge
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:41234/healthz"] # Check Tailscale has a Tailnet IP and is operational
+      interval: 1m # How often to perform the check
+      timeout: 10s # Time to wait for the check to succeed
+      retries: 3 # Number of retries before marking as unhealthy
+      start_period: 10s # Time to wait before starting health checks
+    restart: unless-stopped
+
+  qbittorrent:
+    container_name: qbittorrent
+    image: ghcr.io/hotio/qbittorrent:release-2ec93df
+    environment:
+      - PUID=${UID}
+      - PGID=${GID}
+      - UMASK=002
+      - TZ=Europe/Rome
+      - WEBUI_PORTS=8080/tcp
+      - LIBTORRENT=v1
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ${PWD}/appdata/config:/config
+      - ${DATA}/data/torrents:/data/torrents
+    network_mode: service:tailscale-qbittorrent
+    depends_on:
+      tailscale-qbittorrent:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "pgrep", "-f", "qbittorrent"] # Check if ${SERVICE} process is running
+      interval: 1m # How often to perform the check
+      timeout: 10s # Time to wait for the check to succeed
+      retries: 3 # Number of retries before marking as unhealthy
+      start_period: 30s # Time to wait before starting health checks
+    restart: unless-stopped
+
+
+  qbittorrent-exporter:
+    image: ghcr.io/martabal/qbittorrent-exporter:latest
+    container_name: qbittorrent-exporter
+    environment:
+      - QBITTORRENT_BASE_URL=http://qbittorrent:8080
+      - ENABLE_HIGH_CARDINALITY=true
+      - ENABLE_LABEL_WITH_TRACKER=true
+      - ENABLE_LABEL_WITH_HASH=true
+      - ENABLE_LABEL_WITH_TAGS=true
+      - ENABLE_INCREASED_CARDINALITY=true
+      - QBITTORRENT_API_KEY=${QBITTORRENT_API_KEY}
+    networks:
+      - qbittorrent-internal
+      - qbittorrent-bridge
+    ports:
+      - "${IP}:8090:8090"
+    depends_on:
+      qbittorrent:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "pgrep", "-f", "qbittorrent-exporter"]
+      interval: 1m # How often to perform the check
+      timeout: 10s # Time to wait for the check to succeed
+      retries: 3 # Number of retries before marking as unhealthy
+      start_period: 10s # Time to wait before starting health checks
+    restart: unless-stopped
+
+networks:
+  qbittorrent-internal:
+    internal: true
+
+  qbittorrent-bridge:
+    driver: bridge

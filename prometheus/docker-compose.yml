@@ -117,9 +117,8 @@ services:
       retries: 10
       start_period: 40s
 
-
   tailscale-prometheus:
-    image: tailscale/tailscale:v1.102.5
+    image: tailscale/tailscale:v1.106.4
     container_name: tailscale-prometheus
     environment:
       - TS_AUTHKEY=${TS_KEY_PROMETHEUS}

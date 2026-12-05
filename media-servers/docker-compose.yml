@@ -56,7 +56,7 @@ services:
 
   tailscale-jellyfin:
     container_name: tailscale-jellyfin
-    image: tailscale/tailscale:v1.104.4
+    image: tailscale/tailscale:v1.106.4
     restart: unless-stopped
     environment:
       - TS_AUTHKEY=${TS_KEY_JELLYFIN}
@@ -68,8 +68,8 @@ services:
       - TS_ENABLE_HEALTH_CHECK=true              # Enable healthcheck endpoint: "/healthz"
       - TS_LOCAL_ADDR_PORT=127.0.0.1:41231       # The <addr>:<port> for the healthz endpoint
     volumes:
-      - ${PWD}/tailscale-jellyfin/state:/var/lib/tailscale
-      - ${PWD}/tailscale-jellyfin/config:/config
+      - ${PWD}/tailscale/jellyfin/state:/var/lib/tailscale
+      - ${PWD}/tailscale/jellyfin/config:/config
     devices:
       - /dev/net/tun:/dev/net/tun
     cap_add:
@@ -88,7 +88,7 @@ services:
 
 
   tailscale-seerr:
-    image: tailscale/tailscale:v1.104.4
+    image: tailscale/tailscale:v1.106.4
     container_name: tailscale-seerr
     environment:
       - TS_AUTHKEY=${TS_KEY_SEERR}
@@ -100,8 +100,8 @@ services:
       - TS_ENABLE_HEALTH_CHECK=true              # Enable healthcheck endpoint: "/healthz"
       - TS_LOCAL_ADDR_PORT=127.0.0.1:41237       # The <addr>:<port> for the healthz endpoint
     volumes:
-      - ${PWD}/tailscale-seerr/state:/var/lib/tailscale
-      - ${PWD}/tailscale-seerr/config:/config
+      - ${PWD}/tailscale/seerr/state:/var/lib/tailscale
+      - ${PWD}/tailscale/seerr/config:/config
     devices:
       - /dev/net/tun:/dev/net/tun
     cap_add:
@@ -133,7 +133,7 @@ services:
         condition: service_healthy
       sonarr:
         condition: service_healthy
-      radarr: 
+      radarr:
         condition: service_healthy
     volumes:
       - /etc/localtime:/etc/localtime:ro
@@ -152,7 +152,7 @@ services:
 
 
   tailscale-sonarr:
-    image: tailscale/tailscale:v1.104.4
+    image: tailscale/tailscale:v1.106.4
     container_name: tailscale-sonarr
     environment:
       - TS_AUTHKEY=${TS_KEY_SONARR}
@@ -164,8 +164,8 @@ services:
       - TS_ENABLE_HEALTH_CHECK=true              # Enable healthcheck endpoint: "/healthz"
       - TS_LOCAL_ADDR_PORT=127.0.0.1:41236       # The <addr>:<port> for the healthz endpoint
     volumes:
-      - ${PWD}/tailscale-sonarr/state:/var/lib/tailscale
-      - ${PWD}/tailscale-sonarr/config:/config
+      - ${PWD}/tailscale/sonarr/state:/var/lib/tailscale
+      - ${PWD}/tailscale/sonarr/config:/config
     devices:
       - /dev/net/tun:/dev/net/tun
     cap_add:
@@ -195,10 +195,6 @@ services:
         condition: service_healthy
       prowlarr:
         condition: service_healthy
-      qbittorrent:
-        condition: service_healthy
-    # ports:
-    #   - "8989:8989"
     environment:
       - PUID=${UID}
       - PGID=${GID}
@@ -218,7 +214,7 @@ services:
 
 
   tailscale-radarr:
-    image: tailscale/tailscale:v1.104.4
+    image: tailscale/tailscale:v1.106.4
     container_name: tailscale-radarr
     environment:
       - TS_AUTHKEY=${TS_KEY_RADARR}
@@ -230,8 +226,8 @@ services:
       - TS_ENABLE_HEALTH_CHECK=true              # Enable healthcheck endpoint: "/healthz"
       - TS_LOCAL_ADDR_PORT=127.0.0.1:41238       # The <addr>:<port> for the healthz endpoint
     volumes:
-      - ${PWD}/tailscale-radarr/state:/var/lib/tailscale
-      - ${PWD}/tailscale-radarr/config:/config
+      - ${PWD}/tailscale/radarr/state:/var/lib/tailscale
+      - ${PWD}/tailscale/radarr/config:/config
     devices:
       - /dev/net/tun:/dev/net/tun
     cap_add:
@@ -261,10 +257,6 @@ services:
         condition: service_healthy
       prowlarr:
         condition: service_healthy
-      qbittorrent:
-        condition: service_healthy
-    # ports:
-    #   - "8989:8989"
     environment:
       - PUID=${UID}
       - PGID=${GID}
@@ -284,7 +276,7 @@ services:
 
 
   tailscale-bazarr:
-    image: tailscale/tailscale:v1.104.4
+    image: tailscale/tailscale:v1.106.4
     container_name: tailscale-bazarr
     environment:
       - TS_AUTHKEY=${TS_KEY_BAZARR}
@@ -296,8 +288,8 @@ services:
       - TS_ENABLE_HEALTH_CHECK=true              # Enable healthcheck endpoint: "/healthz"
       - TS_LOCAL_ADDR_PORT=127.0.0.1:41239       # The <addr>:<port> for the healthz endpoint
     volumes:
-      - ${PWD}/tailscale-bazarr/state:/var/lib/tailscale
-      - ${PWD}/tailscale-bazarr/config:/config
+      - ${PWD}/tailscale/bazarr/state:/var/lib/tailscale
+      - ${PWD}/tailscale/bazarr/config:/config
     devices:
       - /dev/net/tun:/dev/net/tun
     cap_add:
@@ -328,8 +320,6 @@ services:
         condition: service_healthy
       radarr:
         condition: service_healthy
-    # ports:
-    #   - "6767:6767"
     environment:
       - PUID=${UID}
       - PGID=${GID}
@@ -348,11 +338,11 @@ services:
       start_period: 10s # Time to wait before starting health checks
 
   tailscale-prowlarr:
-    image: tailscale/tailscale:v1.104.4
+    image: tailscale/tailscale:v1.106.4
     container_name: tailscale-prowlarr
     environment:
       - TS_AUTHKEY=${TS_KEY_PROWLARR}
-      - TS_EXTRA_ARGS=--advertise-tags=tag:container
+      - TS_EXTRA_ARGS=--advertise-tags=tag:container # --exit-node= --exit-node-allow-lan-access=false
       - TS_SERVE_CONFIG=/config/prowlarr.json
       - TS_STATE_DIR=/var/lib/tailscale
       - TS_HOSTNAME=prowlarr
@@ -360,8 +350,8 @@ services:
       - TS_ENABLE_HEALTH_CHECK=true              # Enable healthcheck endpoint: "/healthz"
       - TS_LOCAL_ADDR_PORT=127.0.0.1:41234       # The <addr>:<port> for the healthz endpoint
     volumes:
-      - ${PWD}/tailscale-prowlarr/state:/var/lib/tailscale
-      - ${PWD}/tailscale-prowlarr/config:/config
+      - ${PWD}/tailscale/prowlarr/state:/var/lib/tailscale
+      - ${PWD}/tailscale/prowlarr/config:/config
     devices:
       - /dev/net/tun:/dev/net/tun
     cap_add:
@@ -381,8 +371,6 @@ services:
   prowlarr:
     container_name: prowlarr
     image: ghcr.io/hotio/prowlarr:release-2.7.0.5723
-    # ports:
-    #  - "9696:9696"
     network_mode: service:tailscale-prowlarr
     depends_on:
       tailscale-prowlarr:
@@ -456,8 +444,6 @@ networks:
   radarr-bridge:
     driver: bridge
   bazarr-bridge:
-    driver: bridge
-  qbittorrent-bridge:
     driver: bridge
   prowlarr-bridge:
     driver: bridge

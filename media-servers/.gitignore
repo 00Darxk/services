@@ -3,8 +3,6 @@ bazarr/
 jellyfin/*
 !jellyfin/rffmpeg
 prowlarr/
-
-
 radarr/
 seerr/
 sonarr/
@@ -15,3 +13,11 @@ data/
 
 # Backups
 **.bak
+
+# Tailscale Data
+tailscale/
+!tailscale/
+tailscale/*/
+!tailscale/*/
+tailscale/*/state/
+!tailscale/*/config/

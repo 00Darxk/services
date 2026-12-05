@@ -166,3 +166,10 @@ scrape_configs:
         labels:
           app: "qbittorrent-exporter"
           host: "alpirmigiano"
+
+  - job_name: "pihole"
+    static_configs:
+      - targets: ["localhost:9617"]
+        labels:
+          app: "pihole-exporter"
+          host: "alpirmigiano"

@@ -74,6 +74,21 @@ services:
       start_period: 10s # Time to wait before starting health checks
     restart: unless-stopped
 
+  pihole-exporter:
+    image: ekofr/pihole-exporter:latest
+    container_name: pihole-exporter
+    environment:
+      PIHOLE_HOSTNAME: pihole
+      PIHOLE_PASSWORD: ${PIHOLE_PASSWORD}
+    ports:
+      - "127.0.0.1:9617:9617"
+    healthcheck:
+      test: ["CMD", "./pihole-exporter", "-healthcheck"]
+      interval: 1m # How often to perform the check
+      timeout: 10s # Time to wait for the check to succeed
+      retries: 3 # Number of retries before marking as unhealthy
+      start_period: 10s # Time to wait before starting health checks
+    restart: unless-stopped
 
 
   unbound:

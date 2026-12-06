@@ -1,0 +1,12 @@
+server:
+  port: 7982
+  bind_address: localhost
+  management:
+    port: 7983
+    metrics: true
+  logging:
+    files: true
+  sync_timeout: 5
+  schedule:
+    enabled: true
+    cron: 0 0 * * *

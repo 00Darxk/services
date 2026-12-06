@@ -153,11 +153,15 @@ scrape_configs:
           app: alertmanager
           host: "alpirmigiano"
 
-  - job_name: "unbound"
+  - job_name: "dns"
     static_configs:
       - targets: ["localhost:9167"]
         labels:
-          app: "unbound"
+          app: "unbound-exporter"
+          host: "alpirmigiano"
+      - targets: ["localhost:9617"]
+        labels:
+          app: "pihole-exporter"
           host: "alpirmigiano"
 
   - job_name: "qbittorrent"
@@ -167,9 +171,9 @@ scrape_configs:
           app: "qbittorrent-exporter"
           host: "alpirmigiano"
 
-  - job_name: "pihole"
+  - job_name: "recyclarr"
     static_configs:
-      - targets: ["localhost:9617"]
+      - targets: ["localhost:7983"]
         labels:
-          app: "pihole-exporter"
+          app: "recyclarr"
           host: "alpirmigiano"

@@ -1,0 +1,7 @@
+appdata/*
+!appdata/
+appdata/config/*
+!appdata/config/
+!appdata/config/settings.yml
+appdata/config/configs/
+!appdata/config/configs/

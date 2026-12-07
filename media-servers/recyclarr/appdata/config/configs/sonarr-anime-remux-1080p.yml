@@ -38,6 +38,54 @@ sonarr:
           - name: '[Anime] Remux-1080p'
             score: 10
 
+      - trash_ids:
+          - ec8fa7296b64e8cd390a1600981f3923 # Repack/Proper
+        assign_scores_to:
+          - name: '[Anime] Remux-1080p'
+            score: 1
+
+      - trash_ids:
+          - eb3d5cc0a2be0db205fb823640db6a3c # Repack2
+        assign_scores_to:
+          - name: '[Anime] Remux-1080p'
+            score: 2
+
+      - trash_ids:
+          - 44e7c4de10ae50265753082e5dc76047 # Repack3
+        assign_scores_to:
+          - name: '[Anime] Remux-1080p'
+            score: 3
+
+      - trash_ids:
+          - 9b64dff695c2115facf1b6ea59c9bd07 # x265 (no HDR/DV)
+        assign_scores_to:
+          - name: '[Anime] Remux-1080p'
+            score: 0 # -10000
+
+      - trash_ids:
+          - 47435ece6b99a0b477caf360e79ba0bb # x265 (HD)
+        assign_scores_to:
+          - name: '[Anime] Remux-1080p'
+            score: 0 # -10000
+
+      - trash_ids:
+          - 334d74f29c71cc9b394f21ed906a38bc # Anime LQ (neoDESU) # Custom CF @ /config/custom-formats/amine-lq-neodesu.json
+        assign_scores_to:
+          - name: '[Anime] Remux-1080p'
+            score: -10000
+
+      - trash_ids:
+          - d02f67fdf3a7e6d4a05cae8eb8045696 # Anime BD Tier 04 (yolerejiju) @ /config/custom-formats/anime-bd-tier04-yolerejiju.json
+        assign_scores_to:
+          - name: '[Anime] Remux-1080p'
+            score: 1100
+
+      - trash_ids:
+          - e92206e268882c6c70bb161326fa253a # Anime Web Tier 04 (EMBER) @ /config/custom-formats/anime-web-tier04-ember.json
+        assign_scores_to:
+          - name: '[Anime] Remux-1080p'
+            score: 300
+
     custom_format_groups:
       ################################################################################
       ## Uncommented groups are synced by default. They are listed here so you can

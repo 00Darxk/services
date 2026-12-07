@@ -1,0 +1,20 @@
+{
+  "trash_id": "e92206e268882c6c70bb161326fa253a",
+  "trash_score":{
+    "default": 0,
+    "anime-sonarr": 300
+  },
+  "name": "Anime Web Tier 04 (EMBER)",
+  "includeCustomFormatWhenRenaming": false,
+  "specifications": [
+    {
+      "name": "EMBER",
+      "implementation": "ReleaseTitleSpecification",
+      "negate": false,
+      "required": false,
+      "fields": {
+        "value": "\\b(EMBER)\\b"
+      }
+    }
+  ]
+}

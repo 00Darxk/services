@@ -1,0 +1,20 @@
+{
+  "trash_id": "d02f67fdf3a7e6d4a05cae8eb8045696",
+  "trash_score":{
+    "default": 0,
+    "anime-sonarr": 1100
+  },
+  "name": "Anime BD Tier 04 (yolerejiju)",
+  "includeCustomFormatWhenRenaming": false,
+  "specifications": [
+    {
+      "name": "yolerejiju",
+      "implementation": "ReleaseTitleSpecification",
+      "negate": false,
+      "required": false,
+      "fields": {
+        "value": "\\b(yolerejiju)\\b"
+      }
+    }
+  ]
+}

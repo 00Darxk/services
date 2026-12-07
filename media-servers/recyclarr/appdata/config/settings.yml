@@ -10,3 +10,9 @@ server:
   schedule:
     enabled: true
     cron: 0 0 * * *
+
+resource_providers:
+  - name: sonarr-cfs
+    type: custom-formats
+    path: /config/custom-formats/sonarr
+    service: sonarr

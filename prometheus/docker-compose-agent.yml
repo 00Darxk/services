@@ -1,4 +1,4 @@
-services: 
+services:
   prometheus-agent:
     image: prom/prometheus:latest
     hostname: ${HOSTNAME}
@@ -6,11 +6,6 @@ services:
     command:
       - "--agent"
     restart: unless-stopped
-    ports:
-      - ${IP}:9090:9090
-    depends_on:
-      tailscale-exporter:
-        condition: service_healthy
     volumes:
       - ${PWD}/prometheus/agent/config/prometheus.yml:/prometheus/prometheus.yml
       - ${PWD}/prometheus/agent/config:/etc/prometheus
@@ -25,7 +20,7 @@ services:
 
   node_exporter:
     image: quay.io/prometheus/node-exporter:latest
-    hostname: ${HOSTNAME}
+    network_mode: service:prometheus-agent
     container_name: node_exporter
     command:
       - '--path.rootfs=/host'
@@ -35,8 +30,6 @@ services:
       - "--collector.processes"
       - "--collector.filesystem.ignored-mount-points"
       - "^/(rootfs/)?(dev|etc|host|proc|run|sys)($$|/)"
-    ports:
-      - ${IP}:9100:9100
     pid: host
     restart: unless-stopped
     volumes:
@@ -55,10 +48,8 @@ services:
 
   cadvisor:
     image: ghcr.io/google/cadvisor:0.55.1
-    hostname: ${HOSTNAME}
+    network_mode: service:prometheus-agent
     container_name: cadvisor
-    ports:
-      - "${IP}:8080:8080"
     volumes:
       - /:/rootfs:ro
       - /var/run:/var/run:ro
@@ -79,10 +70,8 @@ services:
     image: 00darxk/tailscale-exporter:latest
     build:
       context: tailscale-exporter/
-    hostname: ${HOSTNAME}
+    network_mode: service:prometheus-agent
     container_name: tailscale-exporter
-    ports:
-      - "${IP}:9250:9250"
     environment:
       TAILSCALE_TAILNET: ${TAILSCALE_TAILNET}
       TAILSCALE_OAUTH_CLIENT_ID: ${TAILSCALE_OAUTH_CLIENT_ID}

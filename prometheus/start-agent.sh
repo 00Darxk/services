@@ -1,26 +1,30 @@
 #!/usr/bin/env bash
 
+source .env
+
 if [ -z "${1}" ]; then
   target=prometheus-agent
+  # If there is no binary for the exporter, starts the container
+  # an installed binary assumes the exporter service is running
+  if [ -z "$(which node_exporter)" ] && [ -z "$(which prometheus-node-exporter)" ]; then
+    target="$target node-exporter"
+  fi
+  if [ -z "$(which cadvisor)" ]; then
+    target="$target cadvisor"
+  fi
+  if [[ $TAILSCALE_EXPORTER_ENABLED == "TRUE" ]] && [ -z "$(which tailscale-exporter)" ]; then
+    target="$target tailscale-exporter"
+  fi
 else
   target=$1
 fi
 
-source .env
-
-export IP=$(ip address show dev ${IF} | grep -oP '(?:\b\.?(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){4}' | head -1)
 export HOSTNAME=$(hostname)
 
 yes | cp -i prometheus/agent/config/prometheus.yml.example prometheus/agent/config/prometheus.yml
-sed -r -i "s|__archeddar__|${IP}|g" prometheus/agent/config/prometheus.yml
-
-# If there is no node_exporter or cadvisor binary, starts the container
-
-if [ -z "$(which node_exporter)" ] && [ -z "$(which prometheus-node-exporter)" ]; then
-  docker compose -f docker-compose-agent.yml up -d node_exporter
-fi
-if [ -z "$(which cadvisor)" ]; then
-  docker compose -f docker-compose-agent.yml up -d cadvisor
-fi
+sed -r -i "s|__prometheus_manager__|${PROMETHEUS_MANAGER}|g" prometheus/agent/config/prometheus.yml
+sed -r -i "s|__agent_name__|${AGENT_NAME}|g" prometheus/agent/config/prometheus.yml
+sed -r -i "s|__host__|${HOSTNAME}|g" prometheus/agent/config/prometheus.yml
+sed -r -i "s|__ip__|${IP}|g" prometheus/agent/config/prometheus.yml
 
 docker compose -f docker-compose-agent.yml up -d $target

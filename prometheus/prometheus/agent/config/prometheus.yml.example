@@ -3,6 +3,8 @@ global:
   scrape_interval: 15s # Set the scrape interval to every 15 seconds. Default is every 1 minute.
   evaluation_interval: 15s # Evaluate rules every 15 seconds. The default is every 1 minute.
   # scrape_timeout is set to the global default (10s).
+  external_labels:
+    host: "__host__"
 
 # Alertmanager configuration
 # alerting:
@@ -30,32 +32,33 @@ scrape_configs:
        # The label name is added as a label `label_name=<label_value>` to any timeseries scraped from this config.
         labels:
           app: "prometheus-agent"
-          host: "archeddar"
           mode: "agent"
 
 
   - job_name: "node_exporter"
-
     static_configs:
-      - targets: ["__archeddar__:9100"]
+      - targets:
+          - "localhost:9100"
+          - "__ip__:9100"
         labels:
           app: "node_exporter"
-          host: "archeddar"
+          agent: "__agent_name__"
 
   - job_name: "cadvisor"
-
     static_configs:
-      - targets: ["__archeddar__:8080"]
+      - targets:
+          - "localhost:8080"
+          - "__ip__:8080"
         labels:
           app: "cadvisor"
-          host: "archeddar"
 
   - job_name: "tailscale-exporter"
     static_configs:
-      - targets: ["__archeddar__:9250"]
+      - targets:
+          - "localhost:9250"
+          - "__ip__:9250"
         labels:
           app: "tailscale-exporter"
-          host: "archeddar"
 
   - job_name: "speedtest-tracker"
     scrape_interval: 3600s
@@ -64,11 +67,12 @@ scrape_configs:
     tls_config:
       insecure_skip_verify: true
     metrics_path: /prometheus
-    basic_auth:
-      username: '__speedtest-tracker_username__'
-      password: '__speedtest-tracker_password__'
     static_configs:
-      - targets: ["localhost:8443"]
+      - targets:
+          - "localhost:8443"
+          - "__ip__:8443"
         labels:
           app: "speedtest-tracker"
-          host: "archeddar"
+
+remote_write:
+  - url: '__prometheus_manager__/api/v1/write'

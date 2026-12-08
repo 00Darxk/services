@@ -13,6 +13,10 @@ services:
       - ${PWD}/prometheus/config:/etc/prometheus
       - ${PWD}/prometheus/alerts:/etc/prometheus/alerts
       - ${PWD}/prometheus/data:/prometheus
+    command:
+      - '--web.enable-remote-write-receiver'
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://localhost:9090"]
       interval: 10s

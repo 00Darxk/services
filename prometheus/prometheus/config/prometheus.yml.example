@@ -34,26 +34,11 @@ scrape_configs:
           app: "prometheus"
           mode: "manager"
           host: "alpirmigiano"
-      - targets: ["__archeddar__:9090"]
-        labels:
-          app: "prometheus"
-          mode: "agent"
-          host: "archeddar"
       - targets: ["__fromaggo__:9090"]
         labels:
           app: "prometheus"
           mode: "agent"
           host: "fromaggo"
-      - targets: ["__archeese__:9090"]
-        labels:
-          app: "prometheus"
-          mode: "agent"
-          host: "archeese"
-    relabel_configs: &https_archeese
-      - source_labels: [host]
-        regex: "archeese"
-        target_label: "__scheme__"
-        replacement: "https"
 
   - job_name: "node_exporter"
     static_configs:
@@ -61,22 +46,11 @@ scrape_configs:
         labels:
           host: "alpirmigiano"
           app: "node_exporter"
-      - targets: ["__archeddar__:9100"]
-        labels:
-          host: "archeddar"
-          app: "node_exporter"
-          agent: "__archeddar_agent__"
-      - targets: ["__archeese__:9100"]
-        labels:
-          host: "archeese"
-          app: "node_exporter"
-          agent: "__archeese_agent__"
       - targets: ["__akasha__:9100"]
         labels:
           host: "akasha"
           app: "node_exporter"
           agent: "__akasha_agent__"
-    relabel_configs: *https_archeese
 
   - job_name: "windows_exporter"
     static_configs:
@@ -96,15 +70,6 @@ scrape_configs:
         labels:
           app: "cadvisor"
           host: "fromaggo"
-      - targets: ["__archeddar__:8080"]
-        labels:
-          app: "cadvisor"
-          host: "archeddar"
-      - targets: ["__archeese__:8080"]
-        labels:
-          app: "cadvisor"
-          host: "archeese"
-    relabel_configs: *https_archeese
 
   - job_name: "ntfy"
     scheme: https
@@ -116,18 +81,11 @@ scrape_configs:
 
   - job_name: "mc-monitor"
     static_configs:
-      - targets: ["cobblemon:9090"]
+      - targets: ["__fromaggo__:9091"]
         labels:
           app: "mc-monitor"
           server: "cobblemon"
           host: "fromaggo"
-
-  - job_name: "tailscale_exporter"
-    static_configs:
-      - targets: ["__archeddar__:9250"]
-        labels:
-          app: "tailscale_exporter"
-          host: "archeddar"
 
   - job_name: "speedtest-tracker"
     scrape_interval: 3600s
@@ -137,10 +95,6 @@ scrape_configs:
       insecure_skip_verify: true
     metrics_path: /prometheus
     static_configs:
-      - targets: ["__archeddar__:8443"]
-        labels:
-          app: "speedtest-tracker"
-          host: "archeddar"
       - targets: ["localhost:8443"]
         labels:
           app: "speedtest-tracker"

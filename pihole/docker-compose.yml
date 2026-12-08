@@ -61,11 +61,11 @@ services:
     #   - dns-internal
     #   - pihole-host
     network_mode: host # needs to run in host mode to distinguish tailscale clients
-    ports:
-      - "${TS_IP}:53:53/tcp"
-      - "${TS_IP}:53:53/udp"
-      - "${IP}:53:53/tcp"
-      - "${IP}:53:53/udp"
+    # ports:
+    #   - "${TS_IP}:53:53/tcp"
+    #   - "${TS_IP}:53:53/udp"
+    #   - "${IP}:53:53/tcp"
+    #   - "${IP}:53:53/udp"
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:41234/healthz"] # Check Tailscale has a Tailnet IP and is operational
       interval: 1m # How often to perform the check
@@ -78,7 +78,7 @@ services:
     image: ekofr/pihole-exporter:latest
     container_name: pihole-exporter
     environment:
-      PIHOLE_HOSTNAME: pihole
+      PIHOLE_HOSTNAME: ${PIHOLE_HOSTNAME}
       PIHOLE_PASSWORD: ${PIHOLE_PASSWORD}
     ports:
       - "127.0.0.1:9617:9617"

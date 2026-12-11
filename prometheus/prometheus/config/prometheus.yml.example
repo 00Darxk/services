@@ -34,11 +34,6 @@ scrape_configs:
           app: "prometheus"
           mode: "manager"
           host: "alpirmigiano"
-      - targets: ["__fromaggo__:9090"]
-        labels:
-          app: "prometheus"
-          mode: "agent"
-          host: "fromaggo"
 
   - job_name: "node_exporter"
     static_configs:
@@ -52,24 +47,12 @@ scrape_configs:
           app: "node_exporter"
           agent: "__akasha_agent__"
 
-  - job_name: "windows_exporter"
-    static_configs:
-      - targets: ["__fromaggo__:9182"]
-        labels:
-          app: "windows_exporter"
-          host: "fromaggo"
-          agent: "__fromaggo_agent__"
-
   - job_name: "cadvisor"
     static_configs:
       - targets: ["localhost:9080"]
         labels:
           app: "cadvisor"
           host: "alpirmigiano"
-      - targets: ["__fromaggo__:8080"]
-        labels:
-          app: "cadvisor"
-          host: "fromaggo"
 
   - job_name: "ntfy"
     scheme: https
@@ -78,14 +61,6 @@ scrape_configs:
         labels:
           app: "ntfy"
           host: "archeddar"
-
-  - job_name: "mc-monitor"
-    static_configs:
-      - targets: ["__fromaggo__:9091"]
-        labels:
-          app: "mc-monitor"
-          server: "cobblemon"
-          host: "fromaggo"
 
   - job_name: "speedtest-tracker"
     scrape_interval: 3600s

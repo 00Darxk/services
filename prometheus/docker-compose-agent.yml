@@ -1,0 +1,90 @@
+services: 
+  prometheus-agent:
+    image: prom/prometheus:latest
+    hostname: ${HOSTNAME}
+    container_name: prometheus-agent
+    command:
+      - "--agent"
+    restart: unless-stopped
+    ports: 
+      - ${IP}:9090:9090
+    depends_on:
+      tailscale-exporter:
+        condition: service_healthy
+    volumes: 
+      - ${PWD}/prometheus/agent/config/prometheus.yml:/prometheus/prometheus.yml
+      - ${PWD}/prometheus/agent/config:/etc/prometheus
+      - ${PWD}/prometheus/agent/data:/prometheus
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:9090"]
+      interval: 10s
+      timeout: 15s
+      retries: 10
+      start_period: 40s 
+
+
+  node_exporter:
+    image: quay.io/prometheus/node-exporter:latest
+    hostname: ${HOSTNAME}
+    container_name: node_exporter
+    command:
+      - '--path.rootfs=/host'
+      - "--path.procfs=/host/proc"
+      - "--path.sysfs=/host/sys"
+      - "--collector.systemd"
+      - "--collector.processes"
+      - "--collector.filesystem.ignored-mount-points"
+      - "^/(rootfs/)?(dev|etc|host|proc|run|sys)($$|/)"
+    ports: 
+      - ${IP}:9100:9100
+    pid: host
+    restart: unless-stopped
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    cap_add:
+      - SYS_TIME
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:9100"]
+      interval: 10s
+      timeout: 15s
+      retries: 10
+      start_period: 40s
+
+
+  cadvisor:
+    image: ghcr.io/google/cadvisor:0.55.1
+    hostname: ${HOSTNAME}
+    container_name: cadvisor
+    ports:
+      - "${IP}:8080:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    devices:
+      - /dev/kmsg
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8080"]
+      interval: 10s
+      timeout: 15s
+      retries: 10
+      start_period: 40s
+    restart: unless-stopped
+
+
+  tailscale-exporter:
+    image: 00darxk/tailscale-exporter:latest
+    build:
+      context: tailscale-exporter/
+    hostname: ${HOSTNAME}
+    container_name: tailscale-exporter
+    ports:
+      - "${IP}:9250:9250"
+    environment:
+      TAILSCALE_TAILNET: ${TAILSCALE_TAILNET}
+      TAILSCALE_OAUTH_CLIENT_ID: ${TAILSCALE_OAUTH_CLIENT_ID}
+      TAILSCALE_OAUTH_CLIENT_SECRET: ${TAILSCALE_OAUTH_CLIENT_SECRET}
+    restart: unless-stopped

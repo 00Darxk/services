@@ -1,0 +1,34 @@
+services:
+  recyclarr:
+    image: recyclarr/recyclarr:9
+    container_name: recyclarr
+    user: $UID:$GID
+    environment:
+      - TZ=Europe/Rome
+      - RECYCLARR_API_KEY=${RECYCLARR_API_KEY}
+      - SONARR_URL=${SONARR_URL}
+      - SONARR_API_KEY=${SONARR_API_KEY}
+      # - RECYCLARR_CONFIG_DIR=/config
+      # - RECYCLARR_DATA_DIR=/data
+      # - RECYCLARR_STATE_DIR=/state
+    volumes:
+      - ${PWD}/appdata/config:/config
+      # - ${PWD}/appdata/state:/state
+      # - recyclarr_data:/data
+    networks:
+      - media-servers_starr-internal
+      - recyclarr-bridge
+    ports:
+      - "${IP}:7982:7982"
+      - "${IP}:7983:7983"
+    restart: on-failure:3
+
+# volumes:
+#   recyclarr_data:
+
+networks:
+  media-servers_starr-internal:
+    external: true
+
+  recyclarr-bridge:
+    driver: bridge

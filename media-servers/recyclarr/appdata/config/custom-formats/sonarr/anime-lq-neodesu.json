@@ -1,0 +1,20 @@
+{
+  "trash_id": "334d74f29c71cc9b394f21ed906a38bc",
+  "trash_score":{
+    "default": -10000,
+    "anime-sonarr": -10000
+  },
+  "name": "Anime LQ (neoDESU)",
+  "includeCustomFormatWhenRenaming": false,
+  "specifications": [
+    {
+      "name": "neoDESU",
+      "implementation": "ReleaseTitleSpecification",
+      "negate": false,
+      "required": false,
+      "fields": {
+        "value": "\\b(neoDESU)\\b"
+      }
+    }
+  ]
+}

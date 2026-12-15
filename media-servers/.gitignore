@@ -1,0 +1,23 @@
+# Services data
+bazarr/
+jellyfin/*
+!jellyfin/rffmpeg
+prowlarr/
+radarr/
+seerr/
+sonarr/
+flaresolverr/
+
+# Data directory
+data/
+
+# Backups
+**.bak
+
+# Tailscale Data
+tailscale/
+!tailscale/
+tailscale/*/
+!tailscale/*/
+tailscale/*/state/
+!tailscale/*/config/

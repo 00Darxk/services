@@ -1,0 +1,56 @@
+services:
+  redlib:
+    # image: quay.io/redlib/redlib:latest
+    image: ghcr.io/nachtalb/redlib:latest
+    restart: unless-stopped
+    container_name: "redlib"
+    # ports:
+    #   - 8080:8080 # Specify `127.0.0.1:8080:8080` instead if using a reverse proxy
+    user: nobody
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+      # - seccomp=seccomp-redlib.json
+    cap_drop:
+      - ALL
+    env_file: .env.redlib
+    # networks:
+    #   - redlib
+    network_mode: service:tailscale-redlib
+    depends_on:
+      tailscale-redlib:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "--tries=1", "http://localhost:8080/settings"]
+      interval: 5m
+      timeout: 3s
+
+
+  tailscale-redlib:
+    image: tailscale/tailscale:latest
+    container_name: tailscale-redlib
+    environment:
+      - TS_AUTHKEY=${TS_KEY_REDLIB}
+      - TS_EXTRA_ARGS=--advertise-tags=tag:container
+      - TS_SERVE_CONFIG=/config/redlib.json
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_HOSTNAME=redlib
+      - TS_USERSPACE=false
+      - TS_ENABLE_HEALTH_CHECK=true              # Enable healthcheck endpoint: "/healthz"
+      - TS_LOCAL_ADDR_PORT=127.0.0.1:41234       # The <addr>:<port> for the healthz endpoint
+    volumes:
+      - ${PWD}/tailscale-redlib/state:/var/lib/tailscale
+      - ${PWD}/tailscale-redlib/config:/config
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - net_admin
+    # networks:
+    #  - ...
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:41234/healthz"] # Check Tailscale has a Tailnet IP and is operational
+      interval: 1m # How often to perform the check
+      timeout: 10s # Time to wait for the check to succeed
+      retries: 3 # Number of retries before marking as unhealthy
+      start_period: 10s # Time to wait before starting health checks
+    restart: unless-stopped

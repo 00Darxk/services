@@ -1,0 +1,449 @@
+services:
+  jellyfin:
+    build:
+      context: ${PWD}/jellyfin/rffmpeg
+      args:
+        JELLYFIN_USER: ${JELLYFIN_USER}
+        UID: ${UID}
+        GID: ${GID}
+        RFFMPEG_SERVER: ${RFFMPEG_SERVER}
+    image: jellyfin/jellyfin:12.4
+    container_name: jellyfin
+    # Optional - specify the uid and gid you would like Jellyfin to use instead of root
+    user: "${UID}:${GID}"
+    # ports:
+    #   - 8096:8096/tcp
+    #   - 7359:7359/udp
+    environment:
+      - JELLYFIN_DATA_DIR=/var/lib/jellyfin
+      - XDG_CACHE_HOME=/var/cache/jellyfin
+      - JELLYFIN_CACHE_DIR=/var/cache/jellyfin
+      - JELLYFIN_CONFIG_DIR=/var/lib/jellyfin/config
+      - JELLYFIN_LOG_DIR=/var/log/jellyfin
+      - TEMPDIR=/var/cache/jellyfin/tmp
+      # Optional - alternative address used for autodiscovery
+      # - JELLYFIN_PublishedServerUrl="http://localhost:8096"
+    volumes:
+      - ${PWD}/jellyfin/config:/var/lib/jellyfin
+      - /var/lib/jellyfin/.ssh:/var/lib/jellyfin/.ssh:ro
+      - ${PWD}/jellyfin/cache:/var/cache/jellyfin
+      - ${PWD}/jellyfin/log:/var/log/jellyfin
+      - type: bind
+        source: ${DATA}/data/media
+        target: /data/media
+      - type: bind
+        source: ${DATA}/data/media2
+        target: /data/media2
+        read_only: true
+      # Optional - extra fonts to be used during transcoding with subtitle burn-in
+      - type: bind
+        source: ${PWD}/jellyfin/fonts
+        target: /usr/local/share/fonts/custom
+        read_only: true
+    restart: 'unless-stopped'
+    # Optional - may be necessary for docker healthcheck to pass if running in host network mode
+    # extra_hosts:
+    #   - 'host.docker.internal:host-gateway'
+    #
+    network_mode: service:tailscale-jellyfin
+    depends_on:
+      tailscale-jellyfin:
+        condition: service_healthy
+      seerr:
+        condition: service_healthy
+      bazarr:
+        condition: service_healthy
+
+  tailscale-jellyfin:
+    container_name: tailscale-jellyfin
+    image: tailscale/tailscale:v1.106.4
+    restart: unless-stopped
+    environment:
+      - TS_AUTHKEY=${TS_KEY_JELLYFIN}
+      - TS_EXTRA_ARGS=--advertise-tags=tag:container
+      - TS_SERVE_CONFIG=/config/jellyfin.json
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_HOSTNAME=jellyfin
+      - TS_USERSPACE=false
+      - TS_ENABLE_HEALTH_CHECK=true              # Enable healthcheck endpoint: "/healthz"
+      - TS_LOCAL_ADDR_PORT=127.0.0.1:41231       # The <addr>:<port> for the healthz endpoint
+    volumes:
+      - ${PWD}/tailscale/jellyfin/state:/var/lib/tailscale
+      - ${PWD}/tailscale/jellyfin/config:/config
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - net_admin
+    networks:
+      - jellyfin-to-seerr
+      - bazarr-to-jellyfin
+      - jellyfin-bridge
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:41231/healthz"] # Check Tailscale has a Tailnet IP and is operational
+      interval: 1m # How often to perform the check
+      timeout: 10s # Time to wait for the check to succeed
+      retries: 3 # Number of retries before marking as unhealthy
+      start_period: 10s # Time to wait before starting health checks
+
+
+
+  tailscale-seerr:
+    image: tailscale/tailscale:v1.106.4
+    container_name: tailscale-seerr
+    environment:
+      - TS_AUTHKEY=${TS_KEY_SEERR}
+      - TS_EXTRA_ARGS=--advertise-tags=tag:container
+      - TS_SERVE_CONFIG=/config/seerr.json
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_HOSTNAME=seerr
+      - TS_USERSPACE=false
+      - TS_ENABLE_HEALTH_CHECK=true              # Enable healthcheck endpoint: "/healthz"
+      - TS_LOCAL_ADDR_PORT=127.0.0.1:41237       # The <addr>:<port> for the healthz endpoint
+    volumes:
+      - ${PWD}/tailscale/seerr/state:/var/lib/tailscale
+      - ${PWD}/tailscale/seerr/config:/config
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - net_admin
+    networks:
+      - jellyfin-to-seerr
+      - seerr-to-starr
+      - seerr-bridge
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:41237/healthz"] # Check Tailscale has a Tailnet IP and is operational
+      interval: 1m # How often to perform the check
+      timeout: 10s # Time to wait for the check to succeed
+      retries: 3 # Number of retries before marking as unhealthy
+      start_period: 10s # Time to wait before starting health checks
+    restart: unless-stopped
+
+  seerr:
+    image: ghcr.io/seerr-team/seerr:v3.5.2
+    network_mode: service:tailscale-seerr
+    container_name: seerr
+    environment:
+      - LOG_LEVEL=debug
+      - TZ=Europe/Rome
+      - PORT=5055 #optional
+    # ports:
+    #   - 5055:5055
+    depends_on:
+      tailscale-seerr:
+        condition: service_healthy
+      sonarr:
+        condition: service_healthy
+      radarr:
+        condition: service_healthy
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ${PWD}/seerr/appdata/config:/app/config
+    restart: unless-stopped
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/status || exit 1
+      interval: 1m # How often to perform the check
+      timeout: 10s # Time to wait for the check to succeed
+      retries: 3 # Number of retries before marking as unhealthy
+      start_period: 10s # Time to wait before starting health checks
+    security_opt:
+      - no-new-privileges
+    cap_drop:
+      - ALL
+
+
+  tailscale-sonarr:
+    image: tailscale/tailscale:v1.106.4
+    container_name: tailscale-sonarr
+    environment:
+      - TS_AUTHKEY=${TS_KEY_SONARR}
+      - TS_EXTRA_ARGS=--advertise-tags=tag:container
+      - TS_SERVE_CONFIG=/config/sonarr.json
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_HOSTNAME=sonarr
+      - TS_USERSPACE=false
+      - TS_ENABLE_HEALTH_CHECK=true              # Enable healthcheck endpoint: "/healthz"
+      - TS_LOCAL_ADDR_PORT=127.0.0.1:41236       # The <addr>:<port> for the healthz endpoint
+    volumes:
+      - ${PWD}/tailscale/sonarr/state:/var/lib/tailscale
+      - ${PWD}/tailscale/sonarr/config:/config
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - net_admin
+    networks:
+      - starr-internal
+      - seerr-to-starr
+      - qbittorrent_qbittorrent-internal
+      - sonarr-bridge
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:41236/healthz"] # Check Tailscale has a Tailnet IP and is operational
+      interval: 1m # How often to perform the check
+      timeout: 10s # Time to wait for the check to succeed
+      retries: 3 # Number of retries before marking as unhealthy
+      start_period: 10s # Time to wait before starting health checks
+    restart: unless-stopped
+
+  sonarr:
+    container_name: sonarr
+    image: ghcr.io/hotio/sonarr:release-4.0.20.3014
+    restart: unless-stopped
+    logging:
+      driver: json-file
+    network_mode: service:tailscale-sonarr
+    depends_on:
+      tailscale-sonarr:
+        condition: service_healthy
+      prowlarr:
+        condition: service_healthy
+    environment:
+      - PUID=${UID}
+      - PGID=${GID}
+      - UMASK=002
+      - TZ=Europe/Rome
+      - WEBUI_PORTS=8989/tcp
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ${PWD}/sonarr/appdata/config:/config
+      - ${DATA}/data:/data
+    healthcheck:
+      test: ["CMD", "pgrep", "-f", "sonarr"] # Check if ${SERVICE} process is running
+      interval: 1m # How often to perform the check
+      timeout: 10s # Time to wait for the check to succeed
+      retries: 3 # Number of retries before marking as unhealthy
+      start_period: 10s # Time to wait before starting health checks
+
+
+  tailscale-radarr:
+    image: tailscale/tailscale:v1.106.4
+    container_name: tailscale-radarr
+    environment:
+      - TS_AUTHKEY=${TS_KEY_RADARR}
+      - TS_EXTRA_ARGS=--advertise-tags=tag:container
+      - TS_SERVE_CONFIG=/config/radarr.json
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_HOSTNAME=radarr
+      - TS_USERSPACE=false
+      - TS_ENABLE_HEALTH_CHECK=true              # Enable healthcheck endpoint: "/healthz"
+      - TS_LOCAL_ADDR_PORT=127.0.0.1:41238       # The <addr>:<port> for the healthz endpoint
+    volumes:
+      - ${PWD}/tailscale/radarr/state:/var/lib/tailscale
+      - ${PWD}/tailscale/radarr/config:/config
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - net_admin
+    networks:
+      - starr-internal
+      - seerr-to-starr
+      - qbittorrent_qbittorrent-internal
+      - radarr-bridge
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:41238/healthz"] # Check Tailscale has a Tailnet IP and is operational
+      interval: 1m # How often to perform the check
+      timeout: 10s # Time to wait for the check to succeed
+      retries: 3 # Number of retries before marking as unhealthy
+      start_period: 10s # Time to wait before starting health checks
+    restart: unless-stopped
+
+  radarr:
+    container_name: radarr
+    image: ghcr.io/hotio/radarr:release-6.4.4.10685
+    restart: unless-stopped
+    logging:
+      driver: json-file
+    network_mode: service:tailscale-radarr
+    depends_on:
+      tailscale-radarr:
+        condition: service_healthy
+      prowlarr:
+        condition: service_healthy
+    environment:
+      - PUID=${UID}
+      - PGID=${GID}
+      - UMASK=002
+      - TZ=Europe/Rome
+      - WEBUI_PORTS=7878/tcp
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ${PWD}/radarr/appdata/config:/config
+      - ${DATA}/data:/data
+    healthcheck:
+      test: ["CMD", "pgrep", "-f", "radarr"] # Check if ${SERVICE} process is running
+      interval: 1m # How often to perform the check
+      timeout: 10s # Time to wait for the check to succeed
+      retries: 3 # Number of retries before marking as unhealthy
+      start_period: 10s # Time to wait before starting health checks
+
+
+  tailscale-bazarr:
+    image: tailscale/tailscale:v1.106.4
+    container_name: tailscale-bazarr
+    environment:
+      - TS_AUTHKEY=${TS_KEY_BAZARR}
+      - TS_EXTRA_ARGS=--advertise-tags=tag:container
+      - TS_SERVE_CONFIG=/config/bazarr.json
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_HOSTNAME=bazarr
+      - TS_USERSPACE=false
+      - TS_ENABLE_HEALTH_CHECK=true              # Enable healthcheck endpoint: "/healthz"
+      - TS_LOCAL_ADDR_PORT=127.0.0.1:41239       # The <addr>:<port> for the healthz endpoint
+    volumes:
+      - ${PWD}/tailscale/bazarr/state:/var/lib/tailscale
+      - ${PWD}/tailscale/bazarr/config:/config
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - net_admin
+    networks:
+      - starr-internal
+      - bazarr-to-jellyfin
+      - bazarr-bridge
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:41239/healthz"] # Check Tailscale has a Tailnet IP and is operational
+      interval: 1m # How often to perform the check
+      timeout: 10s # Time to wait for the check to succeed
+      retries: 3 # Number of retries before marking as unhealthy
+      start_period: 10s # Time to wait before starting health checks
+    restart: unless-stopped
+
+  bazarr:
+    container_name: bazarr
+    image: ghcr.io/hotio/bazarr:release-v1.6.2
+    restart: unless-stopped
+    logging:
+      driver: json-file
+    network_mode: service:tailscale-bazarr
+    depends_on:
+      tailscale-bazarr:
+        condition: service_healthy
+      sonarr:
+        condition: service_healthy
+      radarr:
+        condition: service_healthy
+    environment:
+      - PUID=${UID}
+      - PGID=${GID}
+      - UMASK=002
+      - TZ=Europe/Rome
+      - WEBUI_PORTS=6767/tcp 
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ${PWD}/bazarr/appdata/config:/config
+      - ${DATA}/data:/data
+    healthcheck:
+      test: ["CMD", "pgrep", "-f", "bazarr"] # Check if ${SERVICE} process is running
+      interval: 1m # How often to perform the check
+      timeout: 10s # Time to wait for the check to succeed
+      retries: 3 # Number of retries before marking as unhealthy
+      start_period: 10s # Time to wait before starting health checks
+
+  tailscale-prowlarr:
+    image: tailscale/tailscale:v1.106.4
+    container_name: tailscale-prowlarr
+    environment:
+      - TS_AUTHKEY=${TS_KEY_PROWLARR}
+      - TS_EXTRA_ARGS=--advertise-tags=tag:container # --exit-node= --exit-node-allow-lan-access=false
+      - TS_SERVE_CONFIG=/config/prowlarr.json
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_HOSTNAME=prowlarr
+      - TS_USERSPACE=false
+      - TS_ENABLE_HEALTH_CHECK=true              # Enable healthcheck endpoint: "/healthz"
+      - TS_LOCAL_ADDR_PORT=127.0.0.1:41234       # The <addr>:<port> for the healthz endpoint
+    volumes:
+      - ${PWD}/tailscale/prowlarr/state:/var/lib/tailscale
+      - ${PWD}/tailscale/prowlarr/config:/config
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - net_admin
+    networks:
+      - starr-internal
+      - qbittorrent_qbittorrent-internal
+      - prowlarr-bridge
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:41234/healthz"] # Check Tailscale has a Tailnet IP and is operational
+      interval: 1m # How often to perform the check
+      timeout: 10s # Time to wait for the check to succeed
+      retries: 3 # Number of retries before marking as unhealthy
+      start_period: 10s # Time to wait before starting health checks
+    restart: unless-stopped
+
+  prowlarr:
+    container_name: prowlarr
+    image: ghcr.io/hotio/prowlarr:release-2.7.0.5723
+    network_mode: service:tailscale-prowlarr
+    depends_on:
+      tailscale-prowlarr:
+        condition: service_healthy
+      flaresolverr:
+        condition: service_healthy
+    environment:
+      - PUID=${UID}
+      - PGID=${GID}
+      - UMASK=002
+      - TZ=Europe/Rome
+      - WEBUI_PORTS=9696/tcp
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ${PWD}/prowlarr/appdata/config:/config
+    healthcheck:
+      test: ["CMD", "pgrep", "-f", "prowlarr"] # Check if ${SERVICE} process is running
+      interval: 1m # How often to perform the check
+      timeout: 10s # Time to wait for the check to succeed
+      retries: 3 # Number of retries before marking as unhealthy
+      start_period: 10s # Time to wait before starting health checks 
+    restart: unless-stopped
+
+
+  flaresolverr:
+    image: flaresolverr/flaresolverr:v3.5.2
+    container_name: flaresolverr
+    network_mode: service:tailscale-prowlarr
+    depends_on:
+      tailscale-prowlarr:
+        condition: service_healthy
+    environment:
+      - PUID=${UID}
+      - PGID=${GID}
+      - UMASK=002
+      - TZ=Europe/Rome
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - LOG_FILE=${LOG_FILE:-none}
+      - LOG_HTML=${LOG_HTML:-false}
+      - CAPTCHA_SOLVER=${CAPTCHA_SOLVER:-none}
+    volumes:
+      - ${PWD}/flaresolverr/appdata/config:/config
+      - /etc/localtime:/etc/localtime:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8191"] # Check if ${SERVICE} process is running
+      interval: 1m # How often to perform the check
+      timeout: 10s # Time to wait for the check to succeed
+      retries: 3 # Number of retries before marking as unhealthy
+      start_period: 10s # Time to wait before starting health checks 
+    restart: unless-stopped
+
+networks:
+  qbittorrent_qbittorrent-internal:
+    external: true
+
+  jellyfin-to-seerr:
+    internal: true
+  bazarr-to-jellyfin:
+    internal: true
+  seerr-to-starr:
+    internal: true
+  starr-internal:
+    internal: true
+
+  jellyfin-bridge:
+    driver: bridge
+  seerr-bridge:
+    driver: bridge
+  sonarr-bridge:
+    driver: bridge
+  radarr-bridge:
+    driver: bridge
+  bazarr-bridge:
+    driver: bridge
+  prowlarr-bridge:
+    driver: bridge

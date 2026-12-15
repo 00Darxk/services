@@ -1,0 +1,108 @@
+---
+# my global config
+global:
+  scrape_interval: 15s # Set the scrape interval to every 15 seconds. Default is every 1 minute.
+  evaluation_interval: 15s # Evaluate rules every 15 seconds. The default is every 1 minute.
+  scrape_timeout: 15s # Set the scrape timeout to 15 seconds. The default is 10 seconds.
+
+# Alertmanager configuration
+alerting:
+  alertmanagers:
+    - scheme: http
+      static_configs:
+        - targets: [ 'localhost:9093' ]
+
+# Load rules once and periodically evaluate them according to the global 'evaluation_interval'.
+rule_files:
+  - "alerts/*.yml"
+  # - "first_rules.yml"
+  # - "second_rules.yml"
+
+# A scrape configuration containing exactly one endpoint to scrape:
+# Here it's Prometheus itself.
+scrape_configs:
+  # The job name is added as a label `job=<job_name>` to any timeseries scraped from this config.
+  - job_name: "prometheus"
+
+    # metrics_path defaults to '/metrics'
+    # scheme defaults to 'http'.
+
+    static_configs:
+      - targets: ["localhost:9090"]
+       # The label name is added as a label `label_name=<label_value>` to any timeseries scraped from this config.
+        labels:
+          app: "prometheus"
+          mode: "manager"
+          host: "alpirmigiano"
+
+  - job_name: "node_exporter"
+    static_configs:
+      - targets: ["__alpirmigiano__:9100"]
+        labels:
+          host: "alpirmigiano"
+          app: "node_exporter"
+      - targets: ["__akasha__:9100"]
+        labels:
+          host: "akasha"
+          app: "node_exporter"
+          agent: "__akasha_agent__"
+
+  - job_name: "cadvisor"
+    static_configs:
+      - targets: ["localhost:9080"]
+        labels:
+          app: "cadvisor"
+          host: "alpirmigiano"
+
+  - job_name: "ntfy"
+    scheme: https
+    static_configs:
+      - targets: ["__ntfy__"]
+        labels:
+          app: "ntfy"
+          host: "archeddar"
+
+  - job_name: "speedtest-tracker"
+    scrape_interval: 3600s
+    scrape_timeout: 10s
+    scheme: https
+    tls_config:
+      insecure_skip_verify: true
+    metrics_path: /prometheus
+    static_configs:
+      - targets: ["localhost:8443"]
+        labels:
+          app: "speedtest-tracker"
+          host: "alpirmigiano"
+
+  - job_name: "alertmanager"
+    static_configs:
+      - targets: ["localhost:9093"]
+        labels:
+          app: alertmanager
+          host: "alpirmigiano"
+
+  - job_name: "dns"
+    static_configs:
+      - targets: ["localhost:9167"]
+        labels:
+          app: "unbound-exporter"
+          host: "alpirmigiano"
+      - targets: ["localhost:9617"]
+        labels:
+          app: "pihole-exporter"
+          host: "alpirmigiano"
+
+  - job_name: "qbittorrent"
+    static_configs:
+      - targets: ["localhost:8090"]
+        labels:
+          app: "qbittorrent-exporter"
+          host: "alpirmigiano"
+
+  - job_name: "recyclarr"
+    static_configs:
+      - targets: ["localhost:7983"]
+        labels:
+          app: "recyclarr"
+          host: "alpirmigiano"

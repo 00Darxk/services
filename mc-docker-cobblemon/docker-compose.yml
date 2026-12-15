@@ -1,5 +1,5 @@
 services:
-  minecraft-server-fabric:
+  minecraft-server-fabric-cobblemon:
     container_name: 'minecraft-server-fabric-cobblemon'
     image: itzg/minecraft-server:java21
     tty: true
@@ -25,6 +25,7 @@ services:
       ENABLE_WHITELIST: "true"
       MODRINTH_PROJECTS: |
         fabric-api
+        fabric-language-kotlin
         craterlib
         cobblemon
         cobbreeding
@@ -43,7 +44,7 @@ services:
         scalablelux
         squaremap
         chunky
-        easyauth
+        easyauth:3.4.4
         noisium
         squaremap-banner
         # sdlink
@@ -56,7 +57,7 @@ services:
         jei
         resourceful-lib
         accessories
-        c2me-fabric
+        # c2me-fabric # needs jdk25
         # c2me-ocl
         architectury-api
         cobblemon-mega-showdown
@@ -64,6 +65,7 @@ services:
         legendary-monuments
         lithostitched
         immersive-optimization
+        mezzconfig
         datapack:last-death-location
         datapack:stackable-shulker-boxes
       # MODRINTH_DOWNLOAD_DEPENDENCIES: "required"
@@ -99,7 +101,7 @@ services:
     image: itzg/mc-backup
     container_name: minecraft-server-backups
     depends_on:
-      minecraft-server-fabric:
+      minecraft-server-fabric-cobblemon:
         condition: service_healthy
     environment:
       BACKUP_INTERVAL: "36h"
@@ -123,7 +125,7 @@ services:
       EXPORT_SERVERS: minecraft-server-fabric-cobblemon
       DEBUG: "true"
     depends_on:
-      minecraft-server-fabric:
+      minecraft-server-fabric-cobblemon:
         condition: service_healthy
 
 

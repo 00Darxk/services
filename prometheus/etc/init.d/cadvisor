@@ -9,7 +9,7 @@ description="Analyzes resource usage and performance characteristics of running 
 
 command="/opt/cadvisor/cadvisor"
 command_background=true
-pidfile="/run/${RC_SVNAME}.pid"
+pidfile="/run/${RC_SVCNAME}.pid"
 command_args="${CADVISOR_ARGS}"
 
 output_log="/var/log/${RC_SVCNAME}.log"
